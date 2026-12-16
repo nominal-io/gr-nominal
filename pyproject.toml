@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gr-nominal"
+version = "0.1.0"
+description = "GNU Radio sink block that streams float and IQ samples to Nominal"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Nominal, Inc." }]
+keywords = ["gnuradio", "sdr", "nominal", "telemetry"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Communications :: Ham Radio",
+]
+dependencies = ["numpy>=1.24"]
+
+[project.urls]
+Repository = "https://github.com/nominal-io/gr-nominal"
+Documentation = "https://dev.nominal.io/"
+
+[project.optional-dependencies]
+desktop = ["nominal>=1.181", "nominal-streaming[numpy]>=0.11"]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+gr_nominal = ["grc/*.yml"]
+
+# Puts the block definition where GNU Radio Companion looks first when GNU Radio and gr-nominal share an
+# environment prefix, as in conda and radioconda: <prefix>/share/gnuradio/grc/blocks.
+[tool.setuptools.data-files]
+"share/gnuradio/grc/blocks" = ["src/gr_nominal/grc/nominal_sink.block.yml"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+

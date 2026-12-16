@@ -1,0 +1,556 @@
+options:
+  parameters:
+    author: ''
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: ''
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: fm_demo
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: FM demodulation of an RTL-SDR recording, streamed to Nominal
+    window_size: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: 'RTL-SDR sample rate of the recording'
+    value: '2400000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [200, 12]
+    rotation: 0
+    state: true
+- name: chan_rate
+  id: variable
+  parameters:
+    comment: 'after decimating by 10'
+    value: '240000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [350, 12]
+    rotation: 0
+    state: true
+- name: audio_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: '48000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [500, 12]
+    rotation: 0
+    state: true
+- name: station_offset
+  id: variable
+  parameters:
+    comment: 'station 97.5 MHz minus recording center 97.0 MHz'
+    value: '500000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [650, 12]
+    rotation: 0
+    state: true
+- name: src
+  id: blocks_file_source
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    begin_tag: pmt.PMT_NIL
+    file: '"recording.cu8"'
+    length: '0'
+    offset: '0'
+    repeat: 'False'
+    type: byte
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [20, 150]
+    rotation: 0
+    state: true
+- name: throttle
+  id: blocks_throttle2
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    ignoretag: 'True'
+    limit: auto
+    maximum: '0.1'
+    samples_per_second: samp_rate * 2
+    type: byte
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [250, 150]
+    rotation: 0
+    state: true
+- name: to_float
+  id: blocks_uchar_to_float
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [480, 150]
+    rotation: 0
+    state: true
+- name: dc
+  id: blocks_add_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    const: '-127.5'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [640, 150]
+    rotation: 0
+    state: true
+- name: scale
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    const: '1/127.5'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [860, 150]
+    rotation: 0
+    state: true
+- name: deint
+  id: blocks_deinterleave
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    blocksize: '1'
+    num_streams: '2'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [20, 330]
+    rotation: 0
+    state: true
+- name: to_complex
+  id: blocks_float_to_complex
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [250, 330]
+    rotation: 0
+    state: true
+- name: xlate
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    center_freq: station_offset
+    decim: '10'
+    samp_rate: samp_rate
+    taps: firdes.low_pass(1, samp_rate, 100e3, 30e3)
+    type: ccf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [480, 330]
+    rotation: 0
+    state: true
+- name: demod
+  id: analog_quadrature_demod_cf
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    gain: chan_rate/(2*math.pi*75e3)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [720, 330]
+    rotation: 0
+    state: true
+- name: deemph
+  id: analog_fm_deemph
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: chan_rate
+    tau: 75e-6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [920, 330]
+    rotation: 0
+    state: true
+- name: audio_lpf
+  id: low_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    beta: '6.76'
+    cutoff_freq: '15000'
+    decim: '5'
+    gain: '1'
+    interp: '1'
+    samp_rate: chan_rate
+    type: fir_filter_fff
+    width: '4000'
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [20, 520]
+    rotation: 0
+    state: true
+- name: mag2
+  id: blocks_complex_to_mag_squared
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [20, 720]
+    rotation: 0
+    state: true
+- name: avg
+  id: blocks_moving_average_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    length: '2400'
+    max_iter: '4000'
+    scale: '1/2400'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [250, 720]
+    rotation: 0
+    state: true
+- name: floor
+  id: blocks_add_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    const: '1e-12'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [480, 720]
+    rotation: 0
+    state: true
+- name: db
+  id: blocks_nlog10_ff
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    k: '0'
+    n: '10'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [640, 720]
+    rotation: 0
+    state: true
+- name: wav
+  id: blocks_wavfile_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    append: 'False'
+    bits_per_sample1: FORMAT_PCM_16
+    file: '"audio.wav"'
+    format: FORMAT_WAV
+    nchan: '1'
+    samp_rate: audio_rate
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [480, 520]
+    rotation: 0
+    state: true
+- name: nominal_audio
+  id: nominal_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    asset_name: '"FM demodulation"'
+    asset_rid: '""'
+    backend: auto
+    base_url: '""'
+    channel: '"gr.fm.audio"'
+    comment: ''
+    create_run: 'True'
+    dataset_rid: '""'
+    decimation: '2'
+    dry_run: 'True'
+    fallback_file: '""'
+    flush_secs: '1.0'
+    profile: '""'
+    run_name: '"FM demodulation"'
+    run_rid: '""'
+    samp_rate: audio_rate
+    start_time: '"2026-12-14T16:37:19.515706Z"'
+    tags: '"source=gnuradio"'
+    token: '""'
+    type: float
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [250, 520]
+    rotation: 0
+    state: true
+- name: nominal_rssi
+  id: nominal_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    asset_name: '"FM demodulation"'
+    asset_rid: '""'
+    backend: auto
+    base_url: '""'
+    channel: '"gr.fm.rssi_dbfs"'
+    comment: ''
+    create_run: 'True'
+    dataset_rid: '""'
+    decimation: '2400'
+    dry_run: 'True'
+    fallback_file: '""'
+    flush_secs: '1.0'
+    profile: '""'
+    run_name: '"FM demodulation"'
+    run_rid: '""'
+    samp_rate: chan_rate
+    start_time: '"2026-12-14T16:37:19.515706Z"'
+    tags: '"source=gnuradio"'
+    token: '""'
+    type: float
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [860, 720]
+    rotation: 0
+    state: true
+- name: spectrum
+  id: qtgui_freq_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    autoscale: 'False'
+    average: '0.2'
+    axislabels: 'True'
+    bw: samp_rate
+    color1: blue
+    ctrlpanel: 'False'
+    fc: 97e6
+    fftsize: '2048'
+    freqhalf: 'True'
+    grid: 'True'
+    gui_hint: ''
+    label: 'Power'
+    label1: 'RTL-SDR 97.0 MHz center'
+    legend: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '""'
+    nconnections: '1'
+    showports: 'True'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_tag: ''
+    type: complex
+    units: dB
+    update_time: '0.10'
+    width1: '1'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    ymax: '-20'
+    ymin: '-100'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [920, 520]
+    rotation: 0
+    state: true
+- name: audio_scope
+  id: qtgui_time_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    autoscale: 'False'
+    axislabels: 'True'
+    color1: blue
+    ctrlpanel: 'False'
+    entags: 'False'
+    grid: 'True'
+    gui_hint: ''
+    label1: 'FM audio'
+    legend: 'True'
+    name: '""'
+    nconnections: '1'
+    size: '2048'
+    srate: audio_rate
+    stemplot: 'False'
+    tr_chan: '0'
+    tr_delay: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: ''
+    type: float
+    update_time: '0.10'
+    width1: '1'
+    ymax: '1'
+    ymin: '-1'
+    yunit: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [700, 520]
+    rotation: 0
+    state: true
+
+connections:
+- [src, '0', throttle, '0']
+- [throttle, '0', to_float, '0']
+- [to_float, '0', dc, '0']
+- [dc, '0', scale, '0']
+- [scale, '0', deint, '0']
+- [deint, '0', to_complex, '0']
+- [deint, '1', to_complex, '1']
+- [to_complex, '0', xlate, '0']
+- [to_complex, '0', spectrum, '0']
+- [xlate, '0', demod, '0']
+- [demod, '0', deemph, '0']
+- [deemph, '0', audio_lpf, '0']
+- [audio_lpf, '0', wav, '0']
+- [audio_lpf, '0', audio_scope, '0']
+- [audio_lpf, '0', nominal_audio, '0']
+- [xlate, '0', mag2, '0']
+- [mag2, '0', avg, '0']
+- [avg, '0', floor, '0']
+- [floor, '0', db, '0']
+- [db, '0', nominal_rssi, '0']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.10.0

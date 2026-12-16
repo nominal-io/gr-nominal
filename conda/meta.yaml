@@ -1,0 +1,41 @@
+{% set version = "0.1.0" %}
+
+package:
+  name: gr-nominal
+  version: {{ version }}
+
+source:
+  path: ..
+
+build:
+  noarch: python
+  number: 0
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools >=68
+  run:
+    - python >=3.10
+    - gnuradio-core >=3.10
+    - numpy >=1.24
+
+test:
+  imports:
+    - gr_nominal
+  commands:
+    - test -f $PREFIX/share/gnuradio/grc/blocks/nominal_sink.block.yml  # [unix]
+    - python -m gr_nominal grc-path
+
+about:
+  home: https://github.com/nominal-io/gr-nominal
+  license: Apache-2.0
+  license_file:
+    - LICENSE
+    - NOTICE
+  summary: GNU Radio sink block that streams float and IQ samples to Nominal
+
+extra:
+  recipe-maintainers: []

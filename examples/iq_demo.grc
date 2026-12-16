@@ -1,0 +1,266 @@
+options:
+  parameters:
+    author: ''
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: ''
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: iq_demo
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: Raw IQ to Nominal
+    window_size: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: 'RTL-SDR sample rate of the recording'
+    value: '2400000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [200, 12]
+    rotation: 0
+    state: true
+- name: src
+  id: blocks_file_source
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    begin_tag: pmt.PMT_NIL
+    file: '"recording.cu8"'
+    length: '9600000'
+    offset: '0'
+    repeat: 'False'
+    type: byte
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [20, 150]
+    rotation: 0
+    state: true
+- name: throttle
+  id: blocks_throttle2
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    ignoretag: 'True'
+    limit: auto
+    maximum: '0.1'
+    samples_per_second: samp_rate * 2
+    type: byte
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [250, 150]
+    rotation: 0
+    state: true
+- name: to_float
+  id: blocks_uchar_to_float
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [480, 150]
+    rotation: 0
+    state: true
+- name: dc
+  id: blocks_add_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    const: '-127.5'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [640, 150]
+    rotation: 0
+    state: true
+- name: scale
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    const: '1/127.5'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [860, 150]
+    rotation: 0
+    state: true
+- name: deint
+  id: blocks_deinterleave
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    blocksize: '1'
+    num_streams: '2'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [20, 330]
+    rotation: 0
+    state: true
+- name: to_complex
+  id: blocks_float_to_complex
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [250, 330]
+    rotation: 0
+    state: true
+- name: nominal_iq
+  id: nominal_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    asset_name: '"RTL-SDR FM band, raw IQ"'
+    asset_rid: '""'
+    backend: auto
+    base_url: '""'
+    channel: '"rtl.iq"'
+    comment: 'Leave the token and dataset empty: it uses NOMINAL_TOKEN or your profile and creates an asset and run'
+    create_run: 'True'
+    dataset_rid: '""'
+    decimation: '1'
+    dry_run: 'True'
+    fallback_file: '""'
+    flush_secs: '1.0'
+    profile: '""'
+    run_name: '"RTL-SDR FM band, raw IQ"'
+    run_rid: '""'
+    samp_rate: samp_rate
+    start_time: '"2026-12-14T16:37:19.515706Z"'
+    tags: '"source=rtlsdr,fc=97.0e6"'
+    token: '""'
+    type: complex
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [480, 330]
+    rotation: 0
+    state: true
+- name: spectrum
+  id: qtgui_freq_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    autoscale: 'False'
+    average: '0.2'
+    axislabels: 'True'
+    bw: samp_rate
+    color1: blue
+    ctrlpanel: 'False'
+    fc: 97e6
+    fftsize: '2048'
+    freqhalf: 'True'
+    grid: 'True'
+    gui_hint: ''
+    label: 'Power'
+    label1: 'RTL-SDR 97.0 MHz center'
+    legend: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '""'
+    nconnections: '1'
+    showports: 'True'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_tag: ''
+    type: complex
+    units: dB
+    update_time: '0.10'
+    width1: '1'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    ymax: '-20'
+    ymin: '-100'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [760, 330]
+    rotation: 0
+    state: true
+
+connections:
+- [src, '0', throttle, '0']
+- [throttle, '0', to_float, '0']
+- [to_float, '0', dc, '0']
+- [dc, '0', scale, '0']
+- [scale, '0', deint, '0']
+- [deint, '0', to_complex, '0']
+- [deint, '1', to_complex, '1']
+- [to_complex, '0', nominal_iq, '0']
+- [to_complex, '0', spectrum, '0']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.10.0

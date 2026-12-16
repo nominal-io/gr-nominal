@@ -1,0 +1,20 @@
+title: Nominal Sink
+brief: Stream float or IQ samples from a flowgraph to Nominal.
+tags:
+  - sink
+  - sdr
+  - telemetry
+  - nominal
+author:
+  - Nominal, Inc.
+copyright_owner:
+  - Nominal, Inc.
+license: Apache-2.0
+gr_supported_version:
+  - v3.10
+repo: https://github.com/nominal-io/gr-nominal
+website: https://dev.nominal.io/
+description: |-
+  A block that writes float or IQ samples to a Nominal dataset. It creates the asset, dataset and run for
+  you, reads your token from the environment or a Nominal profile, and uploads with nominal-streaming.
+file_format: 1

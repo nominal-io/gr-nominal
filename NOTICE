@@ -1,0 +1,28 @@
+gr-nominal
+Copyright (c) 2026 Nominal, Inc.
+
+This product is licensed under the Apache License, Version 2.0. See the
+LICENSE file for full terms.
+
+The Nominal name and logos are trademarks of Nominal, Inc. and are not licensed
+under the Apache License, Version 2.0. See Section 6 of the License.
+
+================================================================================
+Third-Party Dependency Licensing Notes
+================================================================================
+
+The direct runtime dependencies of instro-sdr are permissively licensed and
+compatible with the Apache License, Version 2.0. Licenses are taken from the
+installed package metadata.
+
+  fastapi 0.162.0        MIT
+  pydantic 2.14.1        MIT
+  uvicorn 0.54.0         BSD-3-Clause
+  duckdb 1.5.6           MIT
+  numpy 2.5.4            BSD-3-Clause
+  pyarrow 20.0.0         Apache-2.0
+  jsonschema 4.26.0      MIT
+  scipy 1.18.1           BSD-3-Clause
+  websockets 17.4        BSD-3-Clause
+
+instro-sdr does not depend on the LGPL sigmf-python package or on GNU Radio.

@@ -1,0 +1,125 @@
+id: nominal_sink
+label: Nominal Sink
+category: '[Nominal]'
+flags: [python]
+
+templates:
+  imports: |-
+    import numpy
+    import gr_nominal
+  make: >-
+    gr_nominal.nominal_sink(${type.dtype}, dataset_rid=${dataset_rid}, asset_rid=${asset_rid},
+    run_rid=${run_rid}, asset_name=${asset_name}, run_name=${run_name}, create_run=${create_run},
+    token=${token}, profile=${profile}, base_url=${base_url}, channel=${channel}, samp_rate=${samp_rate},
+    decimation=${decimation}, flush_secs=${flush_secs}, tags=${tags}, start_time=${start_time},
+    backend='${backend}', fallback_file=${fallback_file}, dry_run=${dry_run})
+
+parameters:
+- id: type
+  label: Input type
+  dtype: enum
+  default: complex
+  options: [complex, float]
+  option_labels: [Complex (IQ), Float]
+  option_attributes:
+    dtype: [numpy.complex64, numpy.float32]
+  hide: part
+- id: channel
+  label: Channel
+  dtype: string
+  default: gr.sample
+- id: samp_rate
+  label: Sample rate (Hz)
+  dtype: real
+  default: samp_rate
+- id: decimation
+  label: Decimation
+  dtype: int
+  default: '1'
+- id: dataset_rid
+  label: Dataset RID
+  dtype: string
+  default: ''
+  hide: ${ 'part' if not dataset_rid else 'none' }
+- id: asset_rid
+  label: Asset RID
+  dtype: string
+  default: ''
+  hide: ${ 'part' if not asset_rid else 'none' }
+- id: run_rid
+  label: Run RID
+  dtype: string
+  default: ''
+  hide: ${ 'part' if not run_rid else 'none' }
+- id: asset_name
+  label: New asset name
+  dtype: string
+  default: ''
+  hide: part
+- id: run_name
+  label: New run name
+  dtype: string
+  default: ''
+  hide: part
+- id: create_run
+  label: Create run
+  dtype: bool
+  default: 'True'
+  hide: part
+- id: token
+  label: Token
+  dtype: string
+  default: ''
+  hide: ${ 'part' if not token else 'none' }
+- id: profile
+  label: Profile
+  dtype: string
+  default: ''
+  hide: part
+- id: base_url
+  label: Base URL
+  dtype: string
+  default: ''
+  hide: part
+- id: tags
+  label: Tags
+  dtype: string
+  default: ''
+  hide: part
+- id: start_time
+  label: Start time (ISO 8601 UTC)
+  dtype: string
+  default: ''
+  hide: part
+- id: flush_secs
+  label: Flush interval (s)
+  dtype: real
+  default: '1.0'
+  hide: part
+- id: backend
+  label: Backend
+  dtype: enum
+  default: auto
+  options: [auto, rust, http]
+  option_labels: [Auto, nominal-streaming, JSON over HTTP]
+  hide: part
+- id: fallback_file
+  label: Fallback file (.avro)
+  dtype: string
+  default: ''
+  hide: part
+- id: dry_run
+  label: Dry run
+  dtype: bool
+  default: 'False'
+
+inputs:
+- domain: stream
+  dtype: ${ type }
+
+documentation: |-
+  Writes the input to a Nominal dataset. Leave Dataset RID, Asset RID and Token empty to create an asset,
+  a dataset and a run, using the NOMINAL_TOKEN environment variable or your Nominal profile.
+  Complex input writes channels <channel>.i and <channel>.q.
+
+file_format: 1

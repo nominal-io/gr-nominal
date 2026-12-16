@@ -1,0 +1,20 @@
+[project]
+name = "gr-nominal-docs"
+version = "0.1.0"
+description = "Builds the gr-nominal docs."
+requires-python = ">=3.12"
+dependencies = [
+    "sphinx>=9.1.0",
+    "myst-parser>=4",
+    "nominal-sphinx-theme",
+    "sphinx-design>=0.7.0",
+    "sphinx-copybutton>=0.5.2",
+    "sphinx-autobuild>=2025.8.25",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+# uv.lock pins the theme's commit; `uv lock --upgrade-package nominal-sphinx-theme` updates it.
+nominal-sphinx-theme = { git = "https://github.com/nominal-io/nominal-sphinx-theme" }
