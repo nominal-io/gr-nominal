@@ -4,7 +4,8 @@
 Use the block in the browser
 
 [GNU Radio World](https://gnuradioworld.com) runs GNU Radio in the browser. Python runs there in
-Pyodide, so the block ships as a single file for the **Embedded Python Block**.
+Pyodide, so the block ships as a single file for the **Embedded Python Block**. This path is
+experimental: it has been tested against a mock server, not in a browser.
 
 **Requirements:** a dataset RID and an API token.
 
